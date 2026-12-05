@@ -7,6 +7,12 @@ result is written down in your project's wiki where the next agent can find it.
 
 This page sets up everything. Give it to your agent, or follow it yourself.
 
+> **Make it yours before you rely on it.** The skills carry one person's preferences: how often an
+> agent reviews, which models it picks, when it stops to ask you. Before your first long run, spend
+> some time reading the loop `build-a-loop` writes and change what doesn't suit you. Ask an agent to
+> amend it for one project, or edit your local copy of the skills for every project; see
+> [Make the loop yours](#make-the-loop-yours).
+
 ## What you get
 
 | Repository | What it is | Do you need it? |
@@ -73,15 +79,77 @@ These steps use `~/workflow` as the checkout folder; any folder works.
    Link only these four to start: every linked skill adds to each session's context. The rest are
    read from the checkout when a step needs them.
 
-5. Add the Workflow section to your agent instructions (`AGENTS.md`, or `CLAUDE.md` in Claude Code).
-   Copy it from step 2 of
-   [Set up and start](https://github.com/heyitsarpit/skill-suites/blob/main/suites/workflow/README.md#set-up-and-start).
+5. Add the agent instructions to your project: see
+   [Recommended agent instructions](#recommended-agent-instructions).
 
 6. Optional:
    - Other skill suites (Effect, Engineering):
      [skill-suites Install](https://github.com/heyitsarpit/skill-suites#install).
    - lint-bomb, in an Effect TypeScript project:
      [its install steps](https://github.com/heyitsarpit/lint-bomb#install-into-a-project).
+
+## Recommended agent instructions
+
+The skills say how work is done. Your agent instructions (`AGENTS.md`, or `CLAUDE.md` in Claude
+Code) say how agents work with you, and they apply from the first message, before any skill is
+loaded. Add these sections:
+
+| Section | Needed? | Where to get it |
+|---|---|---|
+| Workflow | Yes | Step 2 of [Set up and start](https://github.com/heyitsarpit/skill-suites/blob/main/suites/workflow/README.md#set-up-and-start) |
+| Working with me | Recommended | Below; edit it to taste |
+| Working principles | Optional | [Working principles](https://github.com/heyitsarpit/skill-suites/blob/main/suites/workflow/README.md#working-principles) |
+| Code style | With lint-bomb | Step 6 of [lint-bomb's install](https://github.com/heyitsarpit/lint-bomb#6-tell-your-agents) |
+
+An agent setting up your project can add them for you: give it this page.
+
+```markdown
+## Working with me
+
+Follow the `collaboration` skill whenever I am present. These lines add to it.
+
+### Talking
+- Answer the question I asked first. Don't act on it until I say go.
+- Be short. The first sentence is the answer, the verdict or the ask; if I stop reading there,
+  I still act correctly.
+- Handoffs and next steps: 5 to 10 lines, with exact file paths, in order.
+- Work on one thing at a time. Tell me about background work only once it has finished.
+
+### Showing designs
+- Show code: small, complete before/after examples, written in full with no `…`.
+- Mark every keyword as **new**, **renamed**, existing or user-defined.
+- List what is added as well as what is dropped.
+- Start from where the data comes from: show how a value gets from the real API into ours.
+- Test a design against several very different real-world cases, not one example.
+
+### API judgement
+- Correctness first, then how easy the code is to read at a glance, then how easy it is for an
+  agent to use. Prefer standard upfront contracts to clever hybrids.
+- Locality: a property sits next to the thing it describes.
+- Don't leak internal wiring (ids, keys, timers) into user code.
+- Check prior art before inventing: the libraries we use, and research.
+- Question whether each addition is worth it. Cutting scope for correctness is fine.
+- Design by convergence: run several review rounds first, then redesign once for every finding,
+  instead of patching one finding at a time.
+
+### Decisions and files
+- Ask me in numbered rounds: options, before/after, your recommendation. I reply `Q1 A`.
+  Record only what I confirm.
+- Never present something as decided unless I accepted it. Mark everything else as proposed.
+- Before you edit, delete or merge into a Plan, list the change and wait for my yes.
+- Put a new idea in a new proposal file; don't overwrite an old one.
+- If one of my decisions blocks a correct design, challenge it with a trace, as a question.
+- Commit only when I say, in slices: one concern per commit. Never push unless I ask.
+- Run the linter and formatter when you finish changing code.
+
+### Agents
+- You decide: reviewer findings are advice, and you have the most context.
+- Verify every sidecar result yourself before you use it; never accept one on its word.
+- An agent starting from scratch gets the problem and its gaps, not the old draft.
+- Keep shell commands bounded: a time limit on each, no reads from stdin, and stop every process
+  you started.
+- Watch usage limits, and check that running agents are making progress.
+```
 
 ## Use it
 
@@ -148,6 +216,35 @@ Shows where the run stands, or stops it at a safe point with a note on where to 
 
 The full walk-through, from first prompt to running loop, is in the
 [onboarding guide](https://github.com/heyitsarpit/skill-suites/blob/main/suites/workflow/ONBOARDING.md#your-first-feature).
+
+### Make the loop yours
+
+The defaults come from the skills: the review cadence and stop rules from `build-a-loop`, the
+models and sidecars from `policy-delegation`. They suit the person who wrote them, not
+necessarily you. Before you approve an Epic, read its loop (`run`, `instructions`, `cadence` and
+`stops` in `wiki/tasks/<EPIC>/epic.task`) and change it until it works the way you do.
+
+**For one project,** ask an agent to amend the loop. It records each change with its source:
+
+> Use build-a-loop to change the SEARCH loop: use Sonnet for building leads, review only at the
+> end of each phase, and stop for me before every commit.
+
+**For every project,** change your local copy of the skills in `~/workflow/skill-suites`. Ask an
+agent to make the edit:
+
+> Update my local skill-suites: in build-a-loop, make the default review cadence two hours; in
+> policy-delegation, allow one sidecar per lead instead of up to four.
+
+The files you are most likely to change are in `suites/workflow/`: `build-a-loop/SKILL.md` (the
+rules and their defaults), `build-a-loop/references/template.md` (the loop's shape),
+`policy-delegation/SKILL.md` (models and sidecars) and `collaboration/SKILL.md` (how agents work
+with you). After an edit:
+
+- Commit it in your checkout, so a later `git pull` merges upstream updates with your changes.
+- Run step 4's `npx skills add` again in each project. The four linked skills are copies in the
+  project; every other skill is read from the checkout directly.
+- An Epic pins the skills revision it was written with, so an existing loop keeps its old rules
+  until you ask the agent to move its pin.
 
 ## Update
 
